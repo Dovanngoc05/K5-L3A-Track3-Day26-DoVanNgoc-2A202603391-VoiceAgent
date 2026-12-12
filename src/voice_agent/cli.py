@@ -1,17 +1,21 @@
-"""CLI: voice-agent {check, ask, eval, run, submission-check}."""
+"""CLI: voice-agent {check, ask, eval, run, latency, submission-check}."""
 
 from __future__ import annotations
 
 import argparse
+import glob
 import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 from .config import PROJECT_ROOT, ConfigError, load_config
 from .evaluation import accuracy, load_cases, run_eval
 from .knowledge import KnowledgeBase
+from .latency import extract_latencies, summarize_latencies
 from .tools import search_knowledge
+from .transcript import read_transcript
 
 EVAL_PATH = PROJECT_ROOT / "eval" / "questions.json"
 
@@ -70,6 +74,10 @@ def ping_provider(cfg, provider: str) -> tuple[bool, str]:
         "anthropic": (
             "https://api.anthropic.com/v1/models",
             {"x-api-key": key, "anthropic-version": "2023-06-01"},
+        ),
+        "google": (
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            {"x-goog-api-key": key},
         ),
         "deepgram": ("https://api.deepgram.com/v1/projects", {"Authorization": f"Token {key}"}),
         "cartesia": (
@@ -198,6 +206,33 @@ def cmd_submission_check(args: argparse.Namespace) -> int:
     return 0 if not failed else 1
 
 
+def cmd_latency(args: argparse.Namespace) -> int:
+    paths: list[Path] = []
+    for pattern in args.files:
+        matched = sorted(glob.glob(pattern))
+        if matched:
+            paths.extend(Path(m) for m in matched)
+        elif Path(pattern).is_file():
+            paths.append(Path(pattern))
+    if not paths:
+        print("Không tìm thấy file transcript nào khớp.")
+        return 1
+    values: list[float] = []
+    for path in paths:
+        values.extend(extract_latencies(read_transcript(path)))
+    if not values:
+        print(f"Đã đọc {len(paths)} file nhưng chưa có bản ghi latency nào.")
+        return 0
+    stats = summarize_latencies(values)
+    print(f"Files  : {len(paths)}")
+    print(f"Turns  : {stats['count']}")
+    print(f"Mean   : {stats['mean']:.3f}s")
+    print(f"P50    : {stats['p50']:.3f}s")
+    print(f"P90    : {stats['p90']:.3f}s")
+    print(f"Min/Max: {stats['min']:.3f}s / {stats['max']:.3f}s")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="voice-agent", description="Day 26 Voice Agent hỏi đáp")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -222,6 +257,10 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("submission-check", help="Checklist trước khi nộp bài").set_defaults(
         func=cmd_submission_check
     )
+
+    lat = sub.add_parser("latency", help="Thống kê latency từ logs/transcript-*.jsonl")
+    lat.add_argument("files", nargs="+", help="Đường dẫn hoặc glob file transcript JSONL")
+    lat.set_defaults(func=cmd_latency)
     return parser
 
 

@@ -1,34 +1,75 @@
-# Knowledge base mẫu — Voice Agent cơ bản
+# Knowledge Base — TechCare Store (Hỏi đáp khách hàng & Bảo hành)
 
-Mỗi mục bắt đầu bằng "## Câu hỏi". Phần bên dưới là câu trả lời mà agent được phép dùng.
-Học viên thay file này bằng tài liệu của domain mình chọn (tối thiểu 15 mục).
+Tài liệu chính thức dùng cho voice agent chăm sóc khách hàng của **TechCare Store** — cửa hàng điện thoại, laptop và phụ kiện công nghệ.
 
-## Voice agent là gì?
-Voice agent là hệ thống trò chuyện bằng giọng nói: nghe người dùng nói, hiểu ý định, có thể gọi công cụ để lấy thông tin, rồi trả lời lại bằng giọng nói theo thời gian thực.
+## Giờ mở cửa, làm việc và địa chỉ cửa hàng
 
-## Pipeline cascade STT LLM TTS hoạt động như thế nào?
-Pipeline cascade gồm ba bước nối tiếp. Speech-to-Text chuyển giọng nói thành văn bản, mô hình ngôn ngữ LLM đọc văn bản và tạo câu trả lời, sau đó Text-to-Speech đọc câu trả lời thành giọng nói. Ưu điểm là dễ thay từng thành phần và dễ debug.
+TechCare Store mở cửa từ 8 giờ 30 sáng đến 21 giờ 30 tối tất cả các ngày trong tuần, kể cả thứ Bảy, Chủ Nhật và ngày lễ nhỏ. Địa chỉ cửa hàng chính tại số 120 đường Nguyễn Trãi, quận Thanh Xuân, Hà Nội.
 
-## Speech-to-Text STT là gì?
-Speech-to-Text, hay nhận dạng giọng nói, là mô hình chuyển âm thanh thành văn bản. Ví dụ Whisper, GPT-4o Transcribe hoặc Deepgram Nova. Chất lượng STT ảnh hưởng trực tiếp tới việc agent hiểu đúng câu hỏi.
+## Chính sách bảo hành tiêu chuẩn
 
-## Text-to-Speech TTS là gì?
-Text-to-Speech là mô hình tổng hợp giọng nói từ văn bản. Có thể chỉnh giọng đọc, tốc độ và phong cách. TTS dạng streaming giúp phát âm thanh ngay khi có câu đầu tiên, giảm thời gian chờ.
+Tất cả điện thoại và laptop mới mua tại TechCare Store được bảo hành chính hãng 12 tháng kể từ ngày kích hoạt hoặc xuất hóa đơn. Bảo hành áp dụng cho lỗi phần cứng từ nhà sản xuất như lỗi màn hình, loa, micro, bo mạch hoặc pin chai dưới 80 phần trăm trong thời gian bảo hành.
 
-## VAD phát hiện giọng nói là gì?
-VAD, viết tắt của Voice Activity Detection, xác định lúc nào người dùng đang nói và lúc nào im lặng. Dự án này dùng Silero VAD. Tham số stop secs quyết định im lặng bao lâu thì coi là người dùng đã nói xong.
+## Điều kiện từ chối bảo hành (rơi vỡ, móp méo, tự sửa)
 
-## Độ trễ latency trong voice agent là gì?
-Độ trễ là khoảng thời gian từ lúc người dùng ngừng nói đến lúc nghe được âm thanh đầu tiên của bot. Hội thoại tự nhiên cần độ trễ dưới khoảng một giây. Độ trễ gồm thời gian chờ VAD, STT, thời gian ra token đầu tiên của LLM và thời gian ra âm thanh đầu tiên của TTS.
+Cửa hàng từ chối bảo hành tiêu chuẩn nếu thiết bị bị rơi vỡ, nứt màn hình, móp méo vỏ, vào nước, cháy nổ do dùng sạc kém chất lượng hoặc đã bị sửa chữa tại nơi không được ủy quyền. Các trường hợp mất tem niêm phong hoặc can thiệp phần cứng trái phép cũng không được hưởng bảo hành miễn phí.
 
-## Làm sao để giảm độ trễ?
-Có thể giảm stop secs của VAD, chọn model LLM nhỏ và nhanh, giới hạn số token trả lời, dùng TTS streaming và đặt server gần người dùng. Đổi lại, stop secs quá nhỏ sẽ dễ cắt ngang khi người dùng ngập ngừng.
+## Thời gian xử lý bảo hành và sửa chữa máy
 
-## Barge-in hay ngắt lời là gì?
-Barge-in là khả năng người dùng nói chen ngang khi bot đang nói. Khi phát hiện người dùng nói, bot dừng phát âm thanh và lắng nghe câu mới. Trong dự án này bật tắt bằng biến ALLOW INTERRUPTIONS.
+Thời gian kiểm tra và xử lý bảo hành thông thường từ 3 đến 5 ngày làm việc đối với lỗi nhẹ và từ 7 đến 10 ngày làm việc nếu cần thay linh kiện hoặc gửi hãng. Trong thời gian máy nằm ở trung tâm, khách hàng có thể mượn điện thoại dự phòng nếu đặt cọc trước.
 
-## Function calling giúp gì cho voice agent?
-Function calling cho phép LLM gọi công cụ như tra cứu tài liệu, kiểm tra đơn hàng hay đặt lịch. Nhờ vậy câu trả lời dựa trên dữ liệu thật thay vì mô hình tự đoán, giảm hiện tượng bịa thông tin.
+## Chính sách đổi trả hàng trong 30 ngày đầu
 
-## Pipecat là gì?
-Pipecat là framework mã nguồn mở bằng Python để xây dựng voice agent thời gian thực. Pipecat ghép các thành phần như transport, STT, LLM, TTS thành một pipeline và hỗ trợ nhiều nhà cung cấp dịch vụ khác nhau.
+Khách hàng được đổi máy mới cùng mẫu miễn phí trong vòng 30 ngày đầu nếu phát sinh lỗi phần cứng từ nhà sản xuất. Nếu muốn đổi sang mẫu khác hoặc trả lại máy không do lỗi sản phẩm, cửa hàng thu phí khấu hao 10 phần trăm trong 15 ngày đầu và 20 phần trăm từ ngày 16 đến ngày 30, với điều kiện máy còn nguyên hộp và phụ kiện.
+
+## Bảo hành rơi vỡ và vào nước (gói mở rộng)
+
+Gói bảo hành mở rộng TechCare Care Plus có giá từ 590 nghìn đồng một năm, hỗ trợ sửa chữa hoặc thay thế khi thiết bị bị rơi vỡ màn hình hoặc vào nước. Khách hàng chỉ cần thanh toán mức phí miễn thường 15 phần trăm giá trị linh kiện thay thế cho mỗi lần sử dụng dịch vụ.
+
+## Chính sách giao hàng, ship hỏa tốc nội thành và toàn quốc
+
+TechCare Store giao hàng hỏa tốc trong vòng 2 giờ tại khu vực nội thành Hà Nội cho đơn đặt trước 19 giờ tối. Với các tỉnh thành khác trên toàn quốc, thời gian giao hàng dự kiến từ 2 đến 4 ngày làm việc thông qua đối tác vận chuyển có bảo hiểm hàng hóa.
+
+## Phí vận chuyển, tiền ship và kiểm tra hàng khi nhận
+
+Đơn hàng có giá trị từ 1 triệu đồng trở lên được miễn phí vận chuyển toàn quốc. Với đơn hàng dưới 1 triệu đồng, phí giao hàng đồng giá là 30 nghìn đồng. Khách hàng được quyền mở hộp kiểm tra ngoại quan và đúng mẫu mã sản phẩm trước khi thanh toán cho nhân viên giao hàng.
+
+## Các hình thức thanh toán hỗ trợ
+
+Cửa hàng chấp nhận thanh toán bằng tiền mặt, chuyển khoản ngân hàng qua mã QR, thẻ ATM nội địa, thẻ tín dụng quốc tế Visa hoặc Mastercard, và các ví điện tử phổ biến như MoMo, ZaloPay và VNPay.
+
+## Chính sách mua trả góp 0 phần trăm
+
+TechCare Store hỗ trợ trả góp lãi suất 0 phần trăm trong kỳ hạn 6 hoặc 12 tháng đối với đơn hàng từ 3 triệu đồng trở lên. Khách hàng có thể trả góp qua thẻ tín dụng của hơn 20 ngân hàng liên kết hoặc qua công ty tài chính chỉ cần căn cước công dân gốc, không cần chứng minh thu nhập.
+
+## Xuất hóa đơn VAT cho công ty
+
+Cửa hàng hỗ trợ xuất hóa đơn giá trị gia tăng VAT điện tử cho cá nhân và doanh nghiệp. Khách hàng vui lòng cung cấp tên công ty, mã số thuế, địa chỉ và email nhận hóa đơn ngay trong ngày mua hàng hoặc chậm nhất trong vòng 48 giờ sau khi thanh toán.
+
+## Chương trình thu cũ đổi mới
+
+Khách hàng có thể mang điện thoại hoặc laptop cũ đến cửa hàng để định giá và trừ trực tiếp vào giá mua máy mới. Ngoài giá thu mua theo tình trạng máy, TechCare Store hỗ trợ thêm trợ giá lên đến 2 triệu đồng khi nâng cấp lên các dòng máy mới.
+
+## Bảo hành phụ kiện cáp sạc và tai nghe
+
+Phụ kiện chính hãng như củ sạc, cáp sạc, sạc dự phòng và tai nghe mua tại cửa hàng được bảo hành đổi mới 1 đổi 1 trong vòng 12 tháng nếu lỗi kỹ thuật từ nhà sản xuất. Riêng miếng dán màn hình và ốp lưng thời trang không áp dụng bảo hành.
+
+## Dịch vụ vệ sinh laptop và dán màn hình miễn phí
+
+Khách hàng từng mua laptop hoặc điện thoại tại TechCare Store được miễn phí vệ sinh bụi bẩn, tra keo tản nhiệt laptop định kỳ 6 tháng một lần và giảm 50 phần trăm chi phí dán lại màn hình cường lực.
+
+## Hỗ trợ cài đặt phần mềm và chuyển dữ liệu
+
+Nhân viên kỹ thuật hỗ trợ miễn phí cài đặt ứng dụng cơ bản, sao lưu và chuyển toàn bộ danh bạ, hình ảnh, tin nhắn từ máy cũ sang máy mới khi khách mua hàng trực tiếp tại cửa hàng.
+
+## Cách tra cứu, kiểm tra tình trạng bảo hành và sửa chữa
+
+Khách hàng có thể tra cứu tiến độ sửa chữa bằng cách đọc mã phiếu bảo hành hoặc số điện thoại mua hàng cho nhân viên, hoặc kiểm tra trực tuyến tại mục Tra cứu bảo hành trên website techcare.vn. Hệ thống cũng tự động gửi tin nhắn SMS khi máy hoàn tất sửa chữa.
+
+## Chính sách hủy đơn hàng và hoàn tiền
+
+Khách hàng được hủy đơn hàng miễn phí trước khi đơn được bàn giao cho đơn vị vận chuyển. Với đơn đã thanh toán trước, tiền hoàn lại sẽ được chuyển về tài khoản hoặc thẻ ban đầu trong vòng 3 đến 7 ngày làm việc tùy ngân hàng.
+
+## Kênh liên hệ hotline và hỗ trợ kỹ thuật
+
+Hotline chăm sóc khách hàng và tư vấn mua hàng của TechCare Store là 1900 6868, hoạt động từ 8 giờ đến 22 giờ mỗi ngày. Khách hàng cũng có thể nhắn tin qua Zalo Official Account TechCare Store hoặc gửi email về hotro@techcare.vn.
